@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == "2162005m.a.s@gmail.com";
+      return request.auth != null && request.auth.token.email == "2162005m.a.s@gmail.com" && request.auth.token.email_verified == true;
     }
     match /cars/{id} {
       allow read: if true;
