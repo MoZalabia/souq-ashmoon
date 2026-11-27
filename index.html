@@ -81,7 +81,7 @@ const firebaseConfig = {
   appId: "1:110453468446:web:90181ad4d74cf7f8ecad0f",
   measurementId: "G-JMWD778WYS"
 };
-const ADMIN_EMAILS = ["ADMIN_EMAIL"];
+const ADMIN_EMAILS = ["2162005m.a.s@gmail.com"];
 const app=initializeApp(firebaseConfig),A=getAuth(app),db=getFirestore(app);
 let myId=null,isAdmin=false,cars=[],contacts={},leads=[],S={phone:"",pct:0},view="home",fav=new Set();
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),fm=n=>Number(n||0).toLocaleString("ar-EG"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
