@@ -84,12 +84,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['car', 'title', 'name', 'phone', 'at'])
         && request.resource.data.car is string
         && request.resource.data.title is string
+        && request.resource.data.title.size() <= 160
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
         && request.resource.data.phone is string
         && request.resource.data.phone.size() >= 8
-        && request.resource.data.phone.size() <= 20;
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.at is number;
       allow read, delete: if isAdmin();
       allow update: if false;
     }
