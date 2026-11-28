@@ -16,7 +16,7 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
-          'brand', 'model', 'year', 'price', 'km', 'tr', 'fuel',
+          'brand', 'model', 'year', 'price', 'saleType', 'km', 'tr', 'fuel',
           'city', 'desc', 'owner', 'sold', 'at', 'imgs'
         ])
         && request.resource.data.keys().hasAll([
@@ -33,6 +33,7 @@ service cloud.firestore {
         && request.resource.data.year <= 2100
         && request.resource.data.price is number
         && request.resource.data.price > 0
+        && request.resource.data.saleType in ['بيع مباشر', 'تبادل']
         && request.resource.data.km is number
         && request.resource.data.km >= 0
         && request.resource.data.tr is string
@@ -80,6 +81,9 @@ service cloud.firestore {
 
     match /leads/{id} {
       allow create: if request.resource.data.keys().hasOnly(['car', 'title', 'name', 'phone', 'at'])
+        && request.resource.data.keys().hasAll(['car', 'title', 'name', 'phone', 'at'])
+        && request.resource.data.car is string
+        && request.resource.data.title is string
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
