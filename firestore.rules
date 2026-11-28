@@ -1,27 +1,93 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.token.email == "2162005m.a.s@gmail.com" && request.auth.token.email_verified == true;
+    function signedIn() {
+      return request.auth != null;
     }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == "2162005m.a.s@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
     match /cars/{id} {
       allow read: if true;
-      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
-      allow update: if isAdmin() || (request.auth != null && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid);
-      allow delete: if isAdmin() || (request.auth != null && resource.data.owner == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'brand', 'model', 'year', 'price', 'km', 'tr', 'fuel',
+          'city', 'desc', 'owner', 'sold', 'at', 'imgs'
+        ])
+        && request.resource.data.keys().hasAll([
+          'brand', 'model', 'year', 'price', 'km', 'tr', 'fuel',
+          'city', 'desc', 'owner', 'sold', 'at', 'imgs'
+        ])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.brand is string
+        && request.resource.data.model is string
+        && request.resource.data.model.size() > 0
+        && request.resource.data.model.size() <= 80
+        && request.resource.data.year is int
+        && request.resource.data.year >= 1950
+        && request.resource.data.year <= 2100
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.km is number
+        && request.resource.data.km >= 0
+        && request.resource.data.tr is string
+        && request.resource.data.fuel is string
+        && request.resource.data.city is string
+        && request.resource.data.desc is string
+        && request.resource.data.desc.size() <= 2000
+        && request.resource.data.sold == false
+        && request.resource.data.at is number
+        && request.resource.data.imgs is list
+        && request.resource.data.imgs.size() <= 1
+        && (request.resource.data.imgs.size() == 0
+          || (request.resource.data.imgs[0] is string
+            && request.resource.data.imgs[0].size() <= 2000));
+
+      allow update: if isAdmin()
+        || (signedIn()
+          && resource.data.owner == request.auth.uid
+          && request.resource.data.owner == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sold'])
+          && request.resource.data.sold is bool);
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.owner == request.auth.uid);
     }
+
     match /settings/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
+
     match /contacts/{uid} {
-      allow read, write: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn()
+        && (request.auth.uid == uid || isAdmin())
+        && request.resource.data.keys().hasOnly(['name', 'phone'])
+        && request.resource.data.keys().hasAll(['name', 'phone'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 20;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
+
     match /leads/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['car','title','name','phone','at'])
-                    && request.resource.data.name is string && request.resource.data.name.size() <= 80
-                    && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
+      allow create: if request.resource.data.keys().hasOnly(['car', 'title', 'name', 'phone', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 20;
       allow read, delete: if isAdmin();
+      allow update: if false;
     }
   }
 }
